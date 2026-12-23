@@ -1,0 +1,13 @@
+[package]
+name = "amate-io"
+description = "Opens and saves files for Amate without losing or silently changing data."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+amate-core.workspace = true
+
+[lints]
+workspace = true
