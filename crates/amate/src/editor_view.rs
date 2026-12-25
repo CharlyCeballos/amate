@@ -85,6 +85,10 @@ pub fn show(ui: &mut egui::Ui, id: Id, label: &str, file: &mut OpenFile) -> Resp
     ui.allocate_space(area.size());
     let response = ui.interact(area, id, Sense::click_and_drag());
     keep_editing_keys(ui, &response);
+    if !response.has_focus() {
+        // The input method ends the composition somewhere else, and one left here blocks typing.
+        file.preedit.clear();
+    }
 
     let digits = file.document.line_count().to_string().len();
     let gutter_width = digits.max(MIN_GUTTER_DIGITS) as f32 * char_width + GUTTER_PADDING;

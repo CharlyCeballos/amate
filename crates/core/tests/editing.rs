@@ -103,6 +103,28 @@ fn changing_the_encoding_counts_as_a_change_until_reverted() {
 }
 
 #[test]
+fn undoing_a_replaced_document_brings_its_encoding_back() {
+    for (mine, theirs) in [("año", "aÃ±o"), ("", "")] {
+        let (mut document, view) = open(mine);
+        type_text(&mut document, view, "x");
+        document.execute(view, &Command::Undo);
+        document.replace_with(view, &Document::new(theirs, Encoding::Windows1252));
+        document.mark_saved();
+        let theirs = (theirs.to_owned(), Encoding::Windows1252);
+        assert_eq!((document.text(), document.encoding()), theirs);
+
+        document.execute(view, &Command::Undo);
+        assert_eq!(document.to_bytes().unwrap(), mine.as_bytes());
+        assert_eq!(document.encoding(), Encoding::Utf8);
+        assert!(document.is_modified());
+
+        document.execute(view, &Command::Redo);
+        assert_eq!((document.text(), document.encoding()), theirs);
+        assert!(!document.is_modified());
+    }
+}
+
+#[test]
 fn a_line_break_of_two_characters_acts_as_one() {
     let (mut document, view) = open("a\r\nb");
     go(&mut document, view, Motion::Right);

@@ -21,7 +21,7 @@ use egui::{
 
 use egui_system_font_provider::SystemFontProvider;
 
-use crate::app::{App, FilePicker};
+use crate::app::{App, FilePicker, TabState};
 use crate::args::Args;
 use crate::i18n::Texts;
 use crate::window::Tracker;
@@ -313,10 +313,12 @@ impl User {
     fn wait_for_files(&mut self) {
         let start = Instant::now();
         self.settle();
+        // Also the tabs behind the active one, which show no progress bar.
         while self
-            .nodes
+            .app
+            .tabs
             .iter()
-            .any(|(_, node)| node.role() == Role::ProgressIndicator)
+            .any(|tab| matches!(tab.state, TabState::Loading { .. }))
         {
             assert!(
                 start.elapsed() < LOAD_TIMEOUT,
@@ -751,6 +753,26 @@ fn composing_text_is_shown_but_only_the_result_is_written() {
 }
 
 #[test]
+fn leaving_a_tab_while_composing_does_not_block_typing_in_it() {
+    let mut user = User::start(Args::default());
+    let preedit = |text: &str| {
+        Event::Ime(ImeEvent::Preedit {
+            text: text.to_owned(),
+            active_range_chars: None,
+        })
+    };
+    user.type_text("a");
+    user.press(COMMAND, Key::N);
+    user.press(Modifiers::CTRL, Key::Tab);
+    user.send(vec![preedit("に")]);
+    user.click("untitled 2");
+    user.send(vec![preedit("")]);
+    user.click("untitled 1 (unsaved)");
+    user.type_text("bcd");
+    user.assert_text("abcd");
+}
+
+#[test]
 fn the_mouse_places_the_caret_and_selects_words_and_lines() {
     let mut user = User::start(Args::default());
     user.type_text("first second");
@@ -795,6 +817,29 @@ fn encodings_and_line_endings_change_from_the_menus() {
     assert_eq!(user.title, "● a.txt - Amate");
     user.press(COMMAND, Key::S);
     assert_eq!(read(&path), "año\r\n".as_bytes());
+}
+
+#[test]
+fn undoing_a_reload_saves_the_file_in_its_own_encoding() {
+    let dir = TestDir::new();
+    let path = dir.file("a.txt", "año".as_bytes());
+    let mut user = User::with_files(&[&path]);
+    user.click("Encoding");
+    user.click("Reopen as");
+    user.click("Windows-1252 (ANSI)");
+    user.assert_text("aÃ±o");
+    user.press(COMMAND, Key::Z);
+    user.press(COMMAND, Key::S);
+    assert_eq!(read(&path), "año".as_bytes());
+
+    // Another program saved it in another encoding.
+    fs::write(&path, b"other\xF1").unwrap();
+    user.return_to_window();
+    user.click("Reload from disk");
+    user.assert_text("otherñ");
+    user.press(COMMAND, Key::Z);
+    user.press(COMMAND, Key::S);
+    assert_eq!(read(&path), "año".as_bytes());
 }
 
 #[test]
@@ -1030,6 +1075,22 @@ fn files_from_the_command_line_open_beside_the_session() {
     user.assert_text("xfrom the command line");
     user.press(Modifiers::CTRL, Key::Tab);
     user.assert_text("kept");
+}
+
+#[test]
+fn a_line_from_the_command_line_wins_over_the_one_of_the_session() {
+    let dir = TestDir::new();
+    let path = dir.file("a.txt", b"one\ntwo\nthree");
+    let mut user = User::with_session(&dir, Args::default());
+    user.picker.to_open.replace(vec![path]);
+    user.press(COMMAND, Key::O);
+    user.wait_for_files();
+    user.close_window();
+    drop(user);
+
+    let args = Args::from_request(&dir.request(&["a.txt:3"]));
+    let user = User::with_session(&dir, args);
+    assert!(user.sees("Line 3, column 1"), "{:?}", user.all_labels());
 }
 
 #[test]

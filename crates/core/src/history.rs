@@ -1,5 +1,6 @@
 //! Linear undo. A typing burst is one step, and the saved state is a point in the history.
 
+use crate::encoding::Encoding;
 use crate::selection::Selections;
 
 /// One replacement. Later changes of the same transaction see the text it leaves.
@@ -17,6 +18,8 @@ pub(crate) struct Transaction {
     pub(crate) after: Selections,
     /// Only line breaks changed: carets keep their line and column instead of their offset.
     pub(crate) keeps_lines: bool,
+    /// Before and after, when the step also changed the encoding.
+    pub(crate) encodings: Option<(Encoding, Encoding)>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

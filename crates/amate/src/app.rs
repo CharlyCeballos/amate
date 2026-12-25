@@ -375,8 +375,11 @@ impl App {
         let path = std::path::absolute(path).unwrap_or_else(|_| path.to_owned());
         if let Some(index) = self.tabs.iter().position(|tab| tab.shows(&path)) {
             self.activate(index);
-            if let (Some(target), Some(file)) = (target, self.active_file_mut()) {
-                file.go_to(target);
+            if let Some(requested) = target {
+                match &mut self.tabs[index].state {
+                    TabState::Loading { target, .. } => *target = Some(requested),
+                    TabState::Open(file) => file.go_to(requested),
+                }
             }
             return;
         }

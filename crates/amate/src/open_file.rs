@@ -139,10 +139,7 @@ impl OpenFile {
     /// Takes the text on disk as one step that can be undone, and keeps the caret's line.
     pub fn reload(&mut self, loaded: LoadedFile) {
         let line = self.caret_line();
-        let everything = 0..self.document.len_chars();
-        self.document
-            .replace(self.view, everything, &loaded.document.text());
-        self.document.set_encoding(loaded.document.encoding());
+        self.document.replace_with(self.view, &loaded.document);
         self.document.mark_saved();
         self.stamp = Some(loaded.stamp);
         self.detached = false;

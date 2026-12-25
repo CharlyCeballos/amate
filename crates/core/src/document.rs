@@ -279,6 +279,28 @@ impl Document {
         self.edit(view, EditKind::Single, vec![(range, text.to_owned())]);
     }
 
+    /// Takes the text and the encoding of `other` as one undo step: undoing only the text would
+    /// save it in an encoding that was never its own.
+    pub fn replace_with(&mut self, view: ViewId, other: &Self) {
+        let before = self.selections(view).clone();
+        let (removed, inserted) = (self.text(), other.text());
+        self.splice(0, self.rope.len_chars(), &inserted);
+        let encodings = Some((self.encoding, other.encoding));
+        self.set_encoding(other.encoding);
+        let transaction = Transaction {
+            changes: vec![Change {
+                start: 0,
+                removed,
+                inserted,
+            }],
+            before,
+            after: self.selections(view).clone(),
+            keeps_lines: false,
+            encodings,
+        };
+        self.history.record(transaction, EditKind::Single);
+    }
+
     fn typed_line_ending(&self) -> LineEnding {
         match self.line_endings() {
             LineEndings::Uniform(line_ending) => line_ending,
@@ -360,6 +382,7 @@ impl Document {
             before,
             after,
             keeps_lines: false,
+            encodings: None,
         };
         self.history.record(transaction, kind);
     }
@@ -421,6 +444,9 @@ impl Document {
             }
             self.restore_lines(lines);
             self.place(view, &transaction.before);
+            if let Some((before, _)) = transaction.encodings {
+                self.encoding = before;
+            }
         });
         self.history = history;
     }
@@ -438,6 +464,9 @@ impl Document {
             }
             self.restore_lines(lines);
             self.place(view, &transaction.after);
+            if let Some((_, after)) = transaction.encodings {
+                self.encoding = after;
+            }
         });
         self.history = history;
     }
@@ -462,6 +491,7 @@ impl Document {
             before,
             after: self.selections(view).clone(),
             keeps_lines: true,
+            encodings: None,
         };
         self.history.record(transaction, EditKind::Single);
     }
