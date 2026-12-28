@@ -22,9 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04, macos-latest]
+        os: [windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &check-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -34,6 +34,14 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+
+  # GitHub often has no macOS runner to give, and that turned pull requests red. Start this
+  # workflow by hand on a branch to test it on macOS before merging.
+  check-macos:
+    name: Check (macos-latest)
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    steps: *check-steps
 
   deny:
     name: Licenses, advisories and the Q19 rule
