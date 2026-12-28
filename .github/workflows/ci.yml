@@ -63,33 +63,6 @@ jobs:
           path: target/release/amate.exe
           if-no-files-found: error
 
-  package-macos:
-    name: Rough artifact (macOS universal)
-    needs: check
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install && rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: |
-          cargo build --release --locked --target aarch64-apple-darwin
-          cargo build --release --locked --target x86_64-apple-darwin
-      - name: Merge both halves into a universal binary
-        run: |
-          mkdir -p dist
-          lipo -create -output dist/amate \
-            target/aarch64-apple-darwin/release/amate \
-            target/x86_64-apple-darwin/release/amate
-          lipo -info dist/amate
-          tar -czf amate-macos-universal.tar.gz -C dist amate
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: amate-macos-universal
-          path: amate-macos-universal.tar.gz
-          if-no-files-found: error
-
   package-linux:
     name: Rough artifact (Linux x86_64, built on Debian 12)
     needs: check
