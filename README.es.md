@@ -12,11 +12,19 @@ de los códices ([Q01]). Los documentos de planeación están en español ([Q08]
 
 ## Estado
 
-Hito 0, en curso: un workspace de Cargo con CI y una ventana vacía hecha con egui; todavía no hay
-binarios que descargar. Junto al código viven los documentos que lo preparan: el prompt operativo,
-las decisiones, el análisis de Notepad++, el cuestionario, la hoja de ruta y el plan de
-distribución.
-La carpeta `notepadrust` es solo un nombre de trabajo local ([Q01]).
+Hito 1, en curso: Amate ya abre, edita y guarda archivos en pestañas. Reconoce UTF-8, UTF-16 y
+Windows-1252, respeta los fines de línea de cada archivo, deshace sin límite, y pregunta antes de
+sobrescribir lo que escribió otro programa. No hace falta guardar para conservar un documento: al
+volver a abrir Amate, también después de un fallo, las pestañas siguen ahí con su texto;
+un fallo cuesta, como mucho, los últimos 7 segundos ([cómo funciona](docs/adr/0005-sesion.md)).
+Hay una sola ventana, que se abre donde se cerró. La interfaz está en español e inglés, con los
+[atajos](docs/atajos.md) de Notepad++. De este hito faltan buscar y reemplazar, el resaltado
+de sintaxis, las preferencias y los instaladores; todavía no hay binarios que descargar. Para
+probarlo desde el código: `cargo run --release -- archivo.txt`.
+
+Junto al código viven los documentos que lo preparan: el prompt operativo, las decisiones, el
+análisis de Notepad++, el cuestionario, la hoja de ruta y el plan de distribución. La carpeta
+`notepadrust` es solo un nombre de trabajo local ([Q01]).
 
 El contexto es fijo: una persona con experiencia sólida en Rust trabaja con un agente de código.
 Las decisiones de [DECISIONES.md](docs/DECISIONES.md) se tomaron entre el 2026-10-15 y el
@@ -264,7 +272,13 @@ que toca, criterio de salida, riesgos y mitigación) está en
 | [.gitattributes](.gitattributes) | LF en todo el repositorio, con CRLF solo para `*.bat` y `*.cmd` ([Q30]). |
 
 Todavía no existe `docs/05-plan-ejecutable.md`, que crea la corrida del prompt. Los ADR viven en
-`docs/adr/`, empezando por el del toolkit de la interfaz ([0001](docs/adr/0001-toolkit.md)).
+`docs/adr/`: toolkit de la interfaz ([0001](docs/adr/0001-toolkit.md)), estructura del documento
+([0002](docs/adr/0002-documento.md)), codificación y guardado
+([0003](docs/adr/0003-codificacion-y-guardado.md)), diálogos y textos
+([0004](docs/adr/0004-dialogos-y-textos.md)), sesión y texto sin guardar
+([0005](docs/adr/0005-sesion.md)), y ventana única
+([0006](docs/adr/0006-una-ventana.md)). La tabla de atajos está en
+[docs/atajos.md](docs/atajos.md).
 
 ## Licencia y marca
 

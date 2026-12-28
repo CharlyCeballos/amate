@@ -140,7 +140,8 @@ eso [Q24] mete la validación dentro de este hito: no hay un hito de investigaci
    El acceso al disco vive en `io` y no en `core` para que el núcleo se pruebe sin disco. No hay
    crate de CLI reservado: una CLI sin interfaz es la pregunta B9, abierta en
    [02-cuestionario.md](02-cuestionario.md). Tampoco hay crate de plugins ([Q06]).
-2. **CI desde el primer código**, en cada pull request, con Windows x64, Linux x64 y macOS arm64:
+2. **CI desde el primer código**, en cada pull request con Windows x64 y Linux x64, y con macOS
+   arm64 en cada push a `master` o a mano, porque GitHub no siempre tiene runners de macOS:
    `cargo fmt --check`, `clippy -D warnings`, las pruebas, `cargo-deny` (licencias compatibles con
    GPLv3 y avisos de seguridad, [Q02]) y la regla de [Q19]: el CI falla si el árbol de dependencias
    del binario incluye `cc`, `cmake` o `bindgen`. Las herramientas que no viajan en el binario

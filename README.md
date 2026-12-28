@@ -14,10 +14,18 @@ milestones are *hitos* (Hito 0 to Hito 5, plus Hito 4b), and the parity levels a
 
 ## Status
 
-Hito 0, in progress: a Cargo workspace with CI and an empty window built with egui; there is
-nothing to download yet. Next to the code live the documents that prepare it: the operative
-prompt, the decisions, the analysis of Notepad++, the questionnaire, the roadmap and the
-distribution plan. The `notepadrust`
+Hito 1, in progress: Amate already opens, edits and saves files in tabs. It detects UTF-8, UTF-16
+and Windows-1252, keeps each file's line endings, undoes without limit, and asks before overwriting
+what another program wrote. You do not need to save a document to keep it: when you open Amate
+again, even after a crash, the tabs are still there with their text; a
+crash costs at most the last 7 seconds ([how it works](docs/adr/0005-sesion.md)).
+There is a single window, which opens where it was closed. The interface is in English and Spanish,
+with the Notepad++ [shortcuts](docs/atajos.md). Still missing from this milestone: find and replace,
+syntax highlighting, settings and installers; there is nothing to download yet. To try it from
+source: `cargo run --release -- file.txt`.
+
+Next to the code live the documents that prepare it: the operative prompt, the decisions, the
+analysis of Notepad++, the questionnaire, the roadmap and the distribution plan. The `notepadrust`
 folder name is only a local working name ([Q01]).
 
 The context is fixed: one person with solid Rust experience works with a coding agent. The
@@ -265,7 +273,13 @@ crates it touches, exit criterion, risks and mitigation) is in
 | [.gitattributes](.gitattributes) | LF across the repository, with CRLF only for `*.bat` and `*.cmd` ([Q30]). |
 
 `docs/05-plan-ejecutable.md`, which the prompt run creates, does not exist yet. The ADRs live in
-`docs/adr/`, starting with the interface toolkit ([0001](docs/adr/0001-toolkit.md)).
+`docs/adr/`: interface toolkit ([0001](docs/adr/0001-toolkit.md)), document structure
+([0002](docs/adr/0002-documento.md)), encodings and saving
+([0003](docs/adr/0003-codificacion-y-guardado.md)), dialogs and texts
+([0004](docs/adr/0004-dialogos-y-textos.md)), the session and unsaved text
+([0005](docs/adr/0005-sesion.md)), and the single window
+([0006](docs/adr/0006-una-ventana.md)). The shortcut table is in
+[docs/atajos.md](docs/atajos.md).
 
 ## License and trademark
 

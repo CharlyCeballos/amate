@@ -22,9 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04, macos-latest]
+        os: [windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &check-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -34,6 +34,14 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+
+  # GitHub often has no macOS runner to give, and that turned pull requests red. Start this
+  # workflow by hand on a branch to test it on macOS before merging.
+  check-macos:
+    name: Check (macos-latest)
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    steps: *check-steps
 
   deny:
     name: Licenses, advisories and the Q19 rule
@@ -61,33 +69,6 @@ jobs:
         with:
           name: amate-windows-x64
           path: target/release/amate.exe
-          if-no-files-found: error
-
-  package-macos:
-    name: Rough artifact (macOS universal)
-    needs: check
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install && rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: |
-          cargo build --release --locked --target aarch64-apple-darwin
-          cargo build --release --locked --target x86_64-apple-darwin
-      - name: Merge both halves into a universal binary
-        run: |
-          mkdir -p dist
-          lipo -create -output dist/amate \
-            target/aarch64-apple-darwin/release/amate \
-            target/x86_64-apple-darwin/release/amate
-          lipo -info dist/amate
-          tar -czf amate-macos-universal.tar.gz -C dist amate
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: amate-macos-universal
-          path: amate-macos-universal.tar.gz
           if-no-files-found: error
 
   package-linux:

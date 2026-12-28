@@ -424,7 +424,7 @@ hace. La salida del hito 4 lo comprueba: un `git tag` produce todo sin pasos man
 paquetes se instalan y verifican en máquinas limpias.
 
 **CI y release son flujos distintos.** El CI de cada pull request corre en runners hospedados de
-Windows x64, Linux x64 y macOS arm64, y nunca ve secretos de firma. El release lo dispara la
+Windows x64 y Linux x64; el de `master` suma macOS arm64. Ninguno ve secretos de firma. El release lo dispara la
 etiqueta, corre en imágenes fijas y es el único flujo que firma ([Q10]).
 
 **Versiones.** SemVer, con 0.x hasta firmar ([Q27]): el hito 1 es la 0.1.0, sin anuncio; la
